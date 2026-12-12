@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 비서실</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🏢 AI 비서실</h1>
+    <button id="logoutBtn" class="ghost hidden">로그아웃</button>
+  </header>
+
+  <!-- 로그인 게이트 -->
+  <section id="loginView" class="card center">
+    <p>밍님 전용 비서실이에요.<br>Google 계정으로 로그인해 주세요.</p>
+    <div id="googleBtn"></div>
+    <p id="loginError" class="error"></p>
+  </section>
+
+  <!-- 본 화면 -->
+  <main id="appView" class="hidden">
+    <nav class="tabs">
+      <button id="tabDesk" class="tab active">📋 비서실 지시</button>
+      <button id="tabRoom" class="tab">💬 에이전트 채팅방</button>
+    </nav>
+
+    <!-- 탭 1: 비서실 지시 -->
+    <section id="deskView" class="card">
+      <label class="field-label" for="deskTarget">대상</label>
+      <select id="deskTarget">
+        <option value="agent-room">✨ 메타 뮤즈</option>
+        <option value="pickle">🥒 피클 AI</option>
+      </select>
+      <label class="field-label" for="deskMessage">1회 질문</label>
+      <textarea id="deskMessage" rows="4" placeholder="질문이나 지시를 입력하세요"></textarea>
+      <button id="deskSend" class="primary">보내기</button>
+      <p id="deskStatus" class="status"></p>
+      <div id="deskList" class="desk-list"></div>
+    </section>
+
+    <!-- 탭 2: 에이전트 채팅방 -->
+    <section id="roomView" class="card hidden">
+      <div class="room-tools">
+        <span id="roomStatus" class="status"></span>
+        <span class="spacer"></span>
+        <button id="tidyBtn" class="ghost small">정리</button>
+        <button id="undoBtn" class="ghost small hidden">되돌리기</button>
+      </div>
+      <div id="chatFeed" class="chat-feed"></div>
+
+      <div class="mode-row">
+        <div class="toggle">
+          <button id="modeSingle" class="toggle-btn">💬 1회 질문</button>
+          <button id="modeMeeting" class="toggle-btn">🤝 자동 회의</button>
+        </div>
+        <select id="roomTarget" class="room-target">
+          <option value="agent-room">✨ 뮤즈에게</option>
+          <option value="pickle">🥒 피클에게</option>
+        </select>
+        <div id="turnPills" class="pills hidden">
+          <button class="pill" data-turns="4">4턴</button>
+          <button class="pill" data-turns="6">6턴</button>
+          <button class="pill" data-turns="8">8턴</button>
+        </div>
+      </div>
+      <p id="modeGuide" class="guide"></p>
+      <div class="input-row">
+        <textarea id="roomMessage" rows="2"></textarea>
+        <button id="roomSend" class="primary">보내기</button>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
