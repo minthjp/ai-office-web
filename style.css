@@ -148,3 +148,46 @@ button.ghost.small { padding: 5px 10px; font-size: 13px; }
   .tab { font-size: 13px; padding: 11px 2px; }
   .chip { font-size: 12px; padding: 6px 10px; }
 }
+.office-rules {
+  margin: 0 0 10px; padding: 8px 12px; font-size: 13px; font-weight: 700;
+  color: #5b4a1f; background: #fdf3d7; border: 1px solid #ecd9a0;
+  border-radius: 10px; text-align: center;
+}
+
+/* 직원 역할 카드 */
+.role-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px; margin-bottom: 10px;
+}
+.role-card {
+  border: 1px solid var(--line); border-radius: 12px; padding: 10px;
+  background: #fff; font-size: 12px;
+}
+.role-card.pickle { background: var(--pickle); }
+.role-card.claude { background: var(--claude); }
+.role-card.muse { background: var(--muse); }
+.role-card.chatgpt { background: var(--chatgpt); }
+.role-card.gemini { background: var(--gemini); }
+.role-head { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+.role-title { font-weight: 400; color: #555; font-size: 11px; }
+.role-strengths { display: flex; flex-wrap: wrap; gap: 4px; }
+.strength {
+  background: rgba(255,255,255,.75); border: 1px solid var(--line);
+  border-radius: 999px; padding: 2px 8px; font-size: 11px;
+}
+
+/* 분배 보드 */
+.assign-board {
+  align-self: stretch; border: 1px solid var(--line); border-radius: 12px;
+  background: #fbfaf7; padding: 10px 12px; font-size: 13px;
+}
+.assign-head { font-weight: 700; margin-bottom: 8px; }
+.assign-progress { color: #555; font-weight: 400; font-size: 12px; }
+.assign-row {
+  display: flex; align-items: baseline; gap: 8px; padding: 4px 0;
+  border-top: 1px dashed var(--line);
+}
+.assign-who { font-weight: 700; white-space: nowrap; }
+.assign-task { color: #333; }
+.bid-board { background: #f5f1fd; }
+.bid-row { align-items: flex-start; }

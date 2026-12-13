@@ -309,7 +309,26 @@ $("roomMessage").addEventListener("keydown", (e) => {
 // --- 탭 3: Office 채팅방 -----------------------------------------------------
 let officeItems = [];
 let officeParticipants = [];
+let officeRules = null;
+let officeRoles = [];
 let lastOfficeCount = 0;
+
+function renderOfficeRoles() {
+  $("officeRoles").innerHTML = officeRoles.map((r) => {
+    const s = OFFICE_AIS[r.ai] || { avatar: "🤖", cls: "muse" };
+    return `<div class="role-card ${s.cls}">
+      <div class="role-head">${s.avatar} ${esc(r.name)} <span class="role-title">${esc(r.title)}</span></div>
+      <div class="role-strengths">${r.strengths.map((x) => `<span class="strength">${esc(x)}</span>`).join("")}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderOfficeRules() {
+  const max = officeRules?.max_replies_per_ai ?? 3;
+  const base = officeRules?.rule_text
+    || `방 규칙: AI당 최대 ${max}회까지만 답해요`;
+  $("officeRules").textContent = `${base} (입찰 답장은 제외)`;
+}
 
 function officeBubble(who, text) {
   if (who === "user") return bubble("me", text, "");
@@ -346,14 +365,59 @@ function renderOfficeChips() {
 }
 
 function renderOfficeFeed() {
+  const ids = new Set(officeItems.map((it) => it.id));
   const html = officeItems.map((it) => {
     if (it.kind === "task") {
+      // 하위 업무는 부모 보드 안에 표시되므로 따로 그리지 않는다
+      if (it.parent_item_id && ids.has(it.parent_item_id)) return "";
       const to = OFFICE_AIS[it.to]?.name || it.to;
       const done = it.status === "done";
+      const left = typeof it.replies_left === "number"
+        ? ` · 남은 답변 ${it.replies_left}회`
+        : "";
+      let board = "";
+      if (it.bidding) {
+        const b = it.bidding;
+        const rows = b.bids.map((bid) => {
+          const who = OFFICE_AIS[bid.ai] || { name: bid.ai, avatar: "🤖" };
+          const arrived = bid.status === "done";
+          const conf = bid.confidence ? ` · 자신감 ${bid.confidence}/5` : "";
+          const text = arrived
+            ? esc(bid.reply || "").replaceAll("\n", "<br>")
+            : "입찰 대기 중";
+          return `<div class="assign-row bid-row">
+            <span class="badge ${arrived ? "done" : "pending"}">${arrived ? "도착" : "대기"}</span>
+            <span class="assign-who">${who.avatar} ${esc(who.name)}${conf}</span>
+            <span class="assign-task">${text}</span>
+          </div>`;
+        }).join("");
+        board += `<div class="assign-board bid-board">
+          <div class="assign-head">🗳️ 역할 입찰
+            <span class="badge ${b.status === "입찰 중" ? "pending" : "done"}">${esc(b.status)}</span>
+            <span class="assign-progress">${b.arrived}/${b.total} 도착</span>
+          </div>${rows}</div>`;
+      }
+      if (it.assignment) {
+        const a = it.assignment;
+        const rows = a.subtasks.map((s) => {
+          const who = OFFICE_AIS[s.ai] || { name: s.ai, avatar: "🤖" };
+          const sDone = s.status === "done";
+          return `<div class="assign-row">
+            <span class="badge ${sDone ? "done" : "pending"}">${sDone ? "완료" : "대기"}</span>
+            <span class="assign-who">${who.avatar} ${esc(who.name)}</span>
+            <span class="assign-task">${esc(s.task)}</span>
+          </div>`;
+        }).join("");
+        board += `<div class="assign-board">
+          <div class="assign-head">🧭 Muse 분배 현황
+            <span class="badge ${a.status === "진행 중" ? "pending" : "done"}">${esc(a.status)}</span>
+            <span class="assign-progress">${a.progress.done}/${a.progress.total} 완료</span>
+          </div>${rows}</div>`;
+      }
       return `<div class="task-line">
         <span class="badge ${done ? "done" : "pending"}">${done ? "완료" : "대기"}</span>
-        📌 @${esc(it.to)} (${esc(to)}) 업무
-      </div>`;
+        📌 @${esc(it.to)} (${esc(to)}) 업무${left}
+      </div>${board}`;
     }
     return officeBubble(it.from, it.message);
   });
@@ -369,12 +433,18 @@ function renderOfficeFeed() {
 async function syncOffice() {
   if (!session.token) return;
   try {
-    const [feed, parts] = await Promise.all([
+    const [feed, parts, rulesRes, rolesRes] = await Promise.all([
       api("/api/office/feed"),
       api("/api/office/participants"),
+      api("/api/office/rules"),
+      api("/api/office/roles"),
     ]);
     officeItems = feed.items;
     officeParticipants = parts.participants;
+    officeRules = rulesRes.rules || feed.rules || parts.rules;
+    officeRoles = rolesRes.roles || [];
+    renderOfficeRules();
+    renderOfficeRoles();
     renderOfficeChips();
     renderOfficeFeed();
   } catch (e) { /* 다음 동기화에서 재시도 */ }
