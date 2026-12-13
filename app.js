@@ -10,6 +10,15 @@ const SPEAKERS = {
   muse: { name: "메타 뮤즈", avatar: "✨", cls: "muse" },
 };
 
+// Office 채팅방 참여자
+const OFFICE_AIS = {
+  pickle: { name: "PICLE", avatar: "🥒", cls: "pickle" },
+  claude: { name: "Claude", avatar: "🦊", cls: "claude" },
+  muse: { name: "Muse", avatar: "✨", cls: "muse" },
+  chatgpt: { name: "ChatGPT", avatar: "🌀", cls: "chatgpt" },
+  gemini: { name: "Gemini", avatar: "💎", cls: "gemini" },
+};
+
 function esc(s) {
   return String(s ?? "")
     .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
@@ -102,13 +111,17 @@ function switchTab(tab) {
   currentTab = tab;
   $("tabDesk").classList.toggle("active", tab === "desk");
   $("tabRoom").classList.toggle("active", tab === "room");
+  $("tabOffice").classList.toggle("active", tab === "office");
   $("deskView").classList.toggle("hidden", tab !== "desk");
   $("roomView").classList.toggle("hidden", tab !== "room");
+  $("officeView").classList.toggle("hidden", tab !== "office");
   if (tab === "room") syncFeed();
+  else if (tab === "office") syncOffice();
   else pollReplies();
 }
 $("tabDesk").addEventListener("click", () => switchTab("desk"));
 $("tabRoom").addEventListener("click", () => switchTab("room"));
+$("tabOffice").addEventListener("click", () => switchTab("office"));
 
 // --- 탭 1: 비서실 지시 ------------------------------------------------------
 const deskSent = new Map(); // id -> {message, target, reply}
@@ -293,14 +306,114 @@ $("roomMessage").addEventListener("keydown", (e) => {
   }
 });
 
+// --- 탭 3: Office 채팅방 -----------------------------------------------------
+let officeItems = [];
+let officeParticipants = [];
+let lastOfficeCount = 0;
+
+function officeBubble(who, text) {
+  if (who === "user") return bubble("me", text, "");
+  const s = OFFICE_AIS[who] || { name: who, avatar: "🤖", cls: "muse" };
+  return `<div class="msg ${s.cls}">
+    <div class="avatar">${s.avatar}</div>
+    <div class="bubble-wrap">
+      <div class="name">${s.name}</div>
+      <div class="bubble">${esc(text)}</div>
+    </div>
+  </div>`;
+}
+
+function renderOfficeChips() {
+  const byAi = Object.fromEntries(officeParticipants.map((p) => [p.ai, p]));
+  $("officeChips").innerHTML = Object.entries(OFFICE_AIS).map(([ai, s]) => {
+    const p = byAi[ai];
+    const online = p?.last_seen
+      && Date.now() - new Date(p.last_seen).getTime() < 3 * 60_000;
+    const pending = p?.pending_count ? ` · 대기 ${p.pending_count}` : "";
+    return `<button class="chip ${s.cls}" data-ai="${ai}">
+      <span class="dot ${online ? "on" : ""}"></span>${s.avatar} ${s.name}${pending}
+    </button>`;
+  }).join("") + `<button class="chip" data-ai="all">📣 @all 전원</button>`;
+  document.querySelectorAll("#officeChips .chip").forEach((chip) =>
+    chip.addEventListener("click", () => {
+      const input = $("officeMessage");
+      const mention = `@${chip.dataset.ai} `;
+      input.value = input.value.includes(mention)
+        ? input.value
+        : mention + input.value;
+      input.focus();
+    }));
+}
+
+function renderOfficeFeed() {
+  const html = officeItems.map((it) => {
+    if (it.kind === "task") {
+      const to = OFFICE_AIS[it.to]?.name || it.to;
+      const done = it.status === "done";
+      return `<div class="task-line">
+        <span class="badge ${done ? "done" : "pending"}">${done ? "완료" : "대기"}</span>
+        📌 @${esc(it.to)} (${esc(to)}) 업무
+      </div>`;
+    }
+    return officeBubble(it.from, it.message);
+  });
+  const feed = $("officeFeed");
+  feed.innerHTML = html.join("")
+    || `<p class="status center">아직 대화가 없어요. @이름을 붙여 업무를 나눠 보세요.</p>`;
+  if (officeItems.length !== lastOfficeCount) {
+    feed.scrollTop = feed.scrollHeight;
+    lastOfficeCount = officeItems.length;
+  }
+}
+
+async function syncOffice() {
+  if (!session.token) return;
+  try {
+    const [feed, parts] = await Promise.all([
+      api("/api/office/feed"),
+      api("/api/office/participants"),
+    ]);
+    officeItems = feed.items;
+    officeParticipants = parts.participants;
+    renderOfficeChips();
+    renderOfficeFeed();
+  } catch (e) { /* 다음 동기화에서 재시도 */ }
+}
+
+$("officeSend").addEventListener("click", async () => {
+  const message = $("officeMessage").value.trim();
+  if (!message) return;
+  try {
+    const { tasks } = await api("/api/office/send", {
+      method: "POST",
+      body: JSON.stringify({ from: "user", message }),
+    });
+    $("officeMessage").value = "";
+    $("officeStatus").textContent = tasks.length
+      ? `${tasks.map((t) => "@" + t.to).join(", ")}에게 업무를 나눴어요.`
+      : "메시지를 보냈어요. (@이름을 붙이면 업무가 배정돼요)";
+    await syncOffice();
+  } catch (e) {
+    $("officeStatus").textContent = "전송에 실패했어요. 잠시 뒤 다시 시도해 주세요.";
+  }
+});
+$("officeMessage").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    $("officeSend").click();
+  }
+});
+
 // --- 폴링 --------------------------------------------------------------------
 let timers = [];
 function startPolling() {
   stopPolling();
   pollReplies();
   syncFeed();
+  syncOffice();
   timers.push(setInterval(pollReplies, 25_000)); // 비서실 지시 25초
   timers.push(setInterval(syncFeed, 28_000));    // 채팅방 피드 28초
+  timers.push(setInterval(syncOffice, 15_000));  // Office 피드 15초
 }
 function stopPolling() {
   timers.forEach(clearInterval);

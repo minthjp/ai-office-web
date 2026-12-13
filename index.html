@@ -27,6 +27,7 @@
     <nav class="tabs">
       <button id="tabDesk" class="tab active">📋 비서실 지시</button>
       <button id="tabRoom" class="tab">💬 에이전트 채팅방</button>
+      <button id="tabOffice" class="tab">🏢 Office</button>
     </nav>
 
     <!-- 탭 1: 비서실 지시 -->
@@ -72,6 +73,18 @@
       <div class="input-row">
         <textarea id="roomMessage" rows="2"></textarea>
         <button id="roomSend" class="primary">보내기</button>
+      </div>
+    </section>
+
+    <!-- 탭 3: Office 채팅방 -->
+    <section id="officeView" class="card hidden">
+      <div id="officeChips" class="chips"></div>
+      <p class="guide">참여자 칩을 누르면 입력창에 @이름이 들어가요. @all이면 전원에게 업무가 가요.</p>
+      <div id="officeFeed" class="chat-feed"></div>
+      <p id="officeStatus" class="status"></p>
+      <div class="input-row">
+        <textarea id="officeMessage" rows="2" placeholder="@claude 업무를 나눠 주세요"></textarea>
+        <button id="officeSend" class="primary">보내기</button>
       </div>
     </section>
   </main>

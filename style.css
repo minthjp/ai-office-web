@@ -2,6 +2,9 @@
   --me: #fee500;
   --pickle: #c8f2dc;
   --muse: #e3ddfb;
+  --claude: #fde3cf;
+  --chatgpt: #d2f0e4;
+  --gemini: #cfe0ff;
   --ink: #222;
   --muted: #777;
   --line: #e5e5e5;
@@ -73,6 +76,9 @@ button.ghost.small { padding: 5px 10px; font-size: 13px; }
 .msg.me .avatar { background: var(--me); }
 .msg.pickle .avatar { background: var(--pickle); }
 .msg.muse .avatar { background: var(--muse); }
+.msg.claude .avatar { background: var(--claude); }
+.msg.chatgpt .avatar { background: var(--chatgpt); }
+.msg.gemini .avatar { background: var(--gemini); }
 .bubble-wrap { max-width: 78%; }
 .msg.me .bubble-wrap { text-align: right; }
 .name { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
@@ -83,6 +89,32 @@ button.ghost.small { padding: 5px 10px; font-size: 13px; }
 .msg.me .bubble { background: var(--me); border-top-right-radius: 4px; }
 .msg.pickle .bubble { background: var(--pickle); border-top-left-radius: 4px; }
 .msg.muse .bubble { background: var(--muse); border-top-left-radius: 4px; }
+.msg.claude .bubble { background: var(--claude); border-top-left-radius: 4px; }
+.msg.chatgpt .bubble { background: var(--chatgpt); border-top-left-radius: 4px; }
+.msg.gemini .bubble { background: var(--gemini); border-top-left-radius: 4px; }
+
+/* Office 채팅방 */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid var(--line); background: #fff; border-radius: 999px;
+  padding: 7px 12px; font-size: 13px; cursor: pointer;
+}
+.chip.pickle { background: var(--pickle); }
+.chip.claude { background: var(--claude); }
+.chip.muse { background: var(--muse); }
+.chip.chatgpt { background: var(--chatgpt); }
+.chip.gemini { background: var(--gemini); }
+.chip .dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #ccc; flex: 0 0 8px;
+}
+.chip .dot.on { background: #2ecc71; }
+.task-line {
+  align-self: center; font-size: 12px; color: #555; background: #f0f0ee;
+  border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+}
+.badge.pending { background: #ffe9a8; color: #7a5b00; }
+.badge.done { background: #c8f2dc; color: #14663a; }
 .badge {
   display: inline-block; font-size: 11px; font-weight: 700; color: #555;
   background: rgba(0,0,0,.07); border-radius: 999px; padding: 2px 8px; margin-bottom: 4px;
@@ -113,4 +145,6 @@ button.ghost.small { padding: 5px 10px; font-size: 13px; }
   .bubble-wrap { max-width: 82%; }
   .chat-feed { max-height: 52vh; }
   .toggle-btn { padding: 9px 10px; font-size: 13px; }
+  .tab { font-size: 13px; padding: 11px 2px; }
+  .chip { font-size: 12px; padding: 6px 10px; }
 }
