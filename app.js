@@ -76,7 +76,7 @@ async function onGoogleCredential(response) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id_token: response.credential }),
     }).then(async (r) => {
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      if (!r.ok) { const t = await r.text(); throw new Error(`HTTP ${r.status} ${t}`); }
       return r.json();
     });
     session.token = data.session_token;
