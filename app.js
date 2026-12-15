@@ -83,7 +83,7 @@ async function onGoogleCredential(response) {
     $("loginError").textContent = "";
     showApp();
   } catch (e) {
-    $("loginError").textContent = "로그인에 실패했어요. 허용된 계정인지 확인해 주세요.";
+    $("loginError").textContent = "로그인에 실패했어요. (" + (e.message||e) + ")";
   }
 }
 
